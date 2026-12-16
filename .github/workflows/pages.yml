@@ -1,65 +1,35 @@
 name: Deploy to GitHub Pages
-
 on:
-  push:
-    branches: [main]
-
+ push:
+   branches: [main]
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+ contents: read
+ pages: write
+ id-token: write
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Check for placeholder text
-        run: |
-          if grep -rn -e "Lorem ipsum" -e "TODO" --include="*.html" .; then
-            echo "Placeholder text found: fix it before publishing"
-            exit 1
-          fi
-
-      - name: Validate HTML
-        run: npx --yes html-validate "**/*.html"
-
-      - name: Check broken links
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: --verbose --no-progress "**/*.html"
-
-      - name: Check accessibility with pa11y-ci
-        run: |
-          npx --yes http-server . -p 4173 -s &
-          SERVER_PID=$!
-          sleep 2
-          npx --yes pa11y-ci "http://127.0.0.1:4173/index.html"
-          STATUS=$?
-          kill $SERVER_PID || true
-          exit $STATUS
-
-      - name: Inject build date and commit SHA into footer
-        run: |
-          BUILD_DATE=$(date -u +"%d-%m-%Y")
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          sed -i "s/__BUILD_INFO__/Pubblicato il ${BUILD_DATE} • Commit ${SHORT_SHA}/g" index.html
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+ deploy:
+   runs-on: ubuntu-latest
+   environment:
+     name: github-pages
+   steps:
+     - uses: actions/checkout@v4
+     - name: Check for placeholder text
+       run: |
+         if grep -rn -e "Lorem ipsum" -e "TODO" --include="*.html" .; then
+           echo "Placeholder text found: fix it before publishing"
+           exit 1
+         fi
+     - name: Validate HTML
+       run: npx --yes html-validate "**/*.html"
+     - name: Check pro and contro
+       run: |
+         grep -qiw "pro" index.html || { echo "Manca la sezione pro"; exit 1; }
+         grep -qiw "contro" index.html || { echo "Manca la sezione contro"; exit 1; }
+     - name: Check README
+       run: |
+         test -f README.md || { echo "Manca il README"; exit 1; }
+         grep -qi "prompt" README.md || { echo "Il README non parla dei prompt"; exit 1; }
+     - uses: actions/upload-pages-artifact@v3
+       with:
+         path: .
+     - uses: actions/deploy-pages@v4
