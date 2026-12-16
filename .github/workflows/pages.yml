@@ -21,10 +21,15 @@ jobs:
          fi
      - name: Validate HTML
        run: npx --yes html-validate "**/*.html"
-     - name: Check pro and contro
+     - name: Check pro and contro balance
        run: |
-         grep -qiw "pro" index.html || { echo "Manca la sezione pro"; exit 1; }
-         grep -qiw "contro" index.html || { echo "Manca la sezione contro"; exit 1; }
+         python3 - <<'EOF'
+         html = open("index.html", encoding="utf-8").read()
+         pro = html.split('class="card pro-cid"')[1].split('</ul>')[0].count("<li>")
+         contro = html.split('class="card contro-cid"')[1].split('</ul>')[0].count("<li>")
+         print("Pro:", pro, "Contro:", contro)
+         if pro != contro: raise SystemExit("Pro e contro non bilanciati")
+         EOF
      - name: Check README
        run: |
          test -f README.md || { echo "Manca il README"; exit 1; }
