@@ -17,21 +17,68 @@ Il linguaggio scelto, in quanto rivolto ad adolescenti, è appositamente semplic
 # Pipeline
 La pipeline parte a ogni push sul branch "main" e pubblica il su Pages
 
-### Controllo aggiunto:
-- **Cosa controlla:** controlla se c'è la parola TODO e lorem ipsum nei file HTML
-- **Cosa funziona:** grep cerca la parola, poi if decide cosa fare e exit 1 blocca
-- **Perché l'ho scelto:** per non pubblicare un sito incompleto
-- **Come l'ho testato:** ho scritto la parola TODO nel file html, mi è uscito rosso, ma il sito funziona comunque in quanto la pipeline pubblica la versione precedente, ancora funzionante. Successivamente, dopo aver verificato che non funziona, ho tolto la riga del TODO e la spunta nel file html è ritornata verde.
+### I controlli
 
+1. **Segnaposto**: con `grep` cerca "TODO" e "Lorem ipsum" nei file HTML.
+
+   Se li trova, `exit 1` blocca la pubblicazione. Serve a non mettere online
+
+   un sito con parti incomplete.
+
+2. **Validazione HTML** (`html-validate`): controlla che l'HTML sia scritto
+
+   bene (tag non chiusi, attributi mancanti). Ho lasciato spenta solo la
+
+   regola sugli stili inline, perché non rompe il sito e spostarli nel CSS
+
+   all'ultimo avrebbe rischiato di rovinare la grafica.
+
+3. **Bilanciamento pro e contro** (Python): conta le voci nella card dei pro
+
+   e in quella dei contro e blocca la pubblicazione se i numeri sono diversi.
+
+   L'ho scelto perché la consegna chiede che il sito informi senza fare
+
+   propaganda, quindi i due lati devono avere lo stesso peso.
+
+4. **Controllo del README**: verifica che il README esista e che parli dei
+
+   prompt usati, così non si dimentica la parte sull'intelligenza artificiale.
+
+### Come ho testato i controlli
+
+Per ognuno ho fatto fallire la pipeline di proposito e poi l'ho sistemata:
+
+- TODO scritto in `index.html`: pipeline rossa, il sito è rimasto alla
+
+  versione vecchia. Tolto il TODO: verde.
+
+- Un `<img>` senza `alt` (e prima 7 errori reali trovati nel sito): rosso
+
+  nello step di validazione. Corretto: verde.
+
+- Una voce in più nella card dei pro: rosso, con "Pro: 4 Contro: 3" nel log.
+
+  Tolta: verde.
+
+- Parola "prompt" tolta dal README: rosso. Rimessa: verde.
+
+Nella prima versione c'erano anche altri controlli (link rotti, accessibilità,
+
+data nel footer). Li abbiamo tolti per tenere solo quelli che sappiamo
+
+spiegare e far fallire a comando.
+ 
 
 
 ### Strumenti di IA usati da Oumayra
 - Claude Sonnet 5.5
 
 Prompt:
-1. Ho chiesto come creare una pipeline GitHub Actions che pubblica
-    su GitHub Pages.
-2. Ho chiesto di spiegarmi il controllo con grep, if ed exit 1.
+1. "Ti ho allegato le cose per fare il progetto TPS, quando capisci
+  tu, spiegami."
+2. "Dimmi tutto, quello che devo fare."
+3. "Ma i comandi hanno sempre grep? Voglio qualcosa di originale."
 
 
 
