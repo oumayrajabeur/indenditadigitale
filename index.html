@@ -1,11 +1,520 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <title>Identità digitale</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La rete non ha bisogno del tuo documento</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2d;
+      --text: #f3f5fb;
+      --muted: #aab5c8;
+      --accent: #9af0d0;
+      --line: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 44px));
+      margin: auto;
+    }
+
+    header {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      font-size: .9rem;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      min-height: 720px;
+      display: flex;
+      align-items: center;
+      background:
+        radial-gradient(ellipse at 75% 42%, rgba(87,128,220,.22), transparent 34%),
+        radial-gradient(ellipse at 18% 80%, rgba(87,220,177,.12), transparent 32%),
+        linear-gradient(135deg,#0b1020,#101a30,#0b1020);
+    }
+
+    .hero-content {
+      padding: 150px 0 90px;
+      max-width: 790px;
+    }
+
+    .eyebrow, .section-kicker {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: .76rem;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7.3vw, 6.3rem);
+      line-height: .99;
+      letter-spacing: -4px;
+      margin: 23px 0;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero p {
+      color: #c0cada;
+      font-size: 1.15rem;
+      max-width: 620px;
+      margin-bottom: 34px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 20px;
+      border-radius: 30px;
+      font-weight: bold;
+      margin: 5px;
+      transition: .2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #10221d;
+    }
+
+    .btn-primary:hover { transform: translateY(-3px); }
+
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,.25);
+    }
+
+    section { padding: 105px 0; }
+
+    h2 {
+      font-size: clamp(2.1rem, 4vw, 3.55rem);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin: 14px 0 20px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 65px;
+      align-items: center;
+    }
+
+    .quote-card {
+      background: linear-gradient(145deg,rgba(154,240,208,.12),rgba(123,167,255,.08));
+      border: 1px solid rgba(154,240,208,.2);
+      border-radius: 24px;
+      padding: 34px;
+    }
+
+    .quote-card .symbol {
+      font-size: 3rem;
+      color: var(--accent);
+    }
+
+    .quote-card p {
+      font-size: 1.35rem;
+      font-weight: bold;
+    }
+
+    .quote-card small { color: var(--muted); }
+
+    .dark-section {
+      background: #0e1729;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 18px;
+      margin-top: 45px;
+    }
+
+    .card {
+      padding: 27px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      transition: .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+    }
+
+    .num {
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .card h3 { margin-top: 15px; }
+
+    .card p, .argument p {
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .argument {
+      padding: 25px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .argument h3 { margin-bottom: 8px; }
+
+    .balance {
+      background: linear-gradient(135deg,#17263b,#121a2d);
+      border: 1px solid var(--line);
+      border-radius: 25px;
+      padding: 32px;
+    }
+
+    .balance h3 { font-size: 1.45rem; }
+
+    .balance p, .balance li { color: var(--muted); }
+
+    .balance li { margin: 10px 0; }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 30px;
+      color: var(--accent);
+      background: rgba(154,240,208,.09);
+      font-size: .76rem;
+      font-weight: bold;
+    }
+
+    .closing {
+      text-align: center;
+      padding: 115px 0 125px;
+      background: radial-gradient(ellipse at center,rgba(154,240,208,.1),transparent 58%);
+    }
+
+    .closing h2 {
+      max-width: 800px;
+      margin: 20px auto;
+    }
+
+    .closing p {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 30px;
+    }
+
+    .final-line {
+      color: var(--accent);
+      font-size: clamp(1.4rem,3vw,2rem);
+      font-weight: bold;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 25px 0;
+      color: #8996aa;
+      font-size: .85rem;
+    }
+
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    @media (max-width: 800px) {
+      .intro-grid, .two-col { grid-template-columns: 1fr; gap: 35px; }
+      .cards { grid-template-columns: 1fr; }
+      section { padding: 78px 0; }
+    }
+
+    @media (max-width: 520px) {
+      .wrap { width: calc(100% - 30px); }
+      .nav-links { gap: 12px; font-size: .75rem; }
+      .hero-content { padding-top: 125px; }
+    }
+  </style>
 </head>
+
 <body>
-  <h1>Prova</h1>
-  <p>Il sito funziona.</p>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#inizio">◎ RETE LIBERA</a>
+      <div class="nav-links">
+        <a href="#tema">Il tema</a>
+        <a href="#rischi">I rischi</a>
+        <a href="#responsabilita">Responsabilità</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="inizio">
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="eyebrow">Identità digitale · Libertà online</div>
+
+        <h1>La rete non ha bisogno del <span>tuo documento.</span></h1>
+
+        <p>
+          Un Internet più sicuro è un obiettivo condivisibile.
+          Ma rendere obbligatoria l'identificazione personale
+          per navigare rischia di mettere in discussione una
+          libertà fondamentale: poter essere anonimi.
+        </p>
+
+        <a class="btn btn-primary" href="#tema">Scopri la nostra posizione ↓</a>
+        <a class="btn btn-ghost" href="#responsabilita">La responsabilità</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tema">
+    <div class="wrap intro-grid">
+      <div>
+        <div class="section-kicker">01 / Il punto di partenza</div>
+        <h2>Sicurezza sì. Identificazione obbligatoria, no.</h2>
+
+        <p class="lead">
+          Collegare ogni profilo a una persona reale potrebbe
+          rendere più semplice attribuire le azioni online.
+          Tuttavia, una misura pensata per aumentare la sicurezza
+          avrebbe anche un effetto molto più ampio: ridurre lo
+          spazio in cui le persone possono esprimersi senza
+          esporre la propria identità.
+        </p>
+      </div>
+
+      <div class="quote-card">
+        <div class="symbol">“</div>
+        <p>
+          Non tutto ciò che diciamo in pubblico deve necessariamente
+          essere collegato al nostro nome e cognome.
+        </p>
+        <small>L'anonimato protegge la libertà di espressione.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark-section" id="rischi">
+    <div class="wrap">
+      <div class="section-kicker">02 / Cosa rischiamo</div>
+      <h2>Quando il profilo diventa una finestra sulla vita reale.</h2>
+
+      <p class="lead">
+        Se ogni account fosse riconducibile a una persona,
+        anche un'opinione legittima potrebbe avere conseguenze
+        fuori dallo schermo.
+      </p>
+
+      <div class="cards">
+
+        <article class="card">
+          <div class="num">01 — ESPRESSIONE</div>
+          <h3>La paura di parlare</h3>
+          <p>
+            Temere che colleghi, compagni o familiari possano
+            associare un'opinione alla nostra identità può
+            spingere all'autocensura.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="num">02 — PRIVACY</div>
+          <h3>Un collegamento permanente</h3>
+          <p>
+            Un'identità verificata introduce un legame tra
+            attività digitale e persona fisica. Proteggere
+            questo collegamento diventa fondamentale.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="num">03 — VULNERABILITÀ</div>
+          <h3>Il rischio di ritorsioni</h3>
+          <p>
+            In alcuni contesti, esporsi pubblicamente può
+            comportare pressioni o discriminazioni.
+            Uno pseudonimo può offrire protezione.
+          </p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap two-col">
+
+      <div>
+        <div class="section-kicker">03 / Un'obiezione legittima</div>
+        <h2>Ma così chiunque può nascondersi dietro uno schermo?</h2>
+
+        <p class="lead">
+          No. Difendere l'anonimato non significa rendere
+          Internet uno spazio senza regole, né concedere
+          impunità a chi danneggia gli altri.
+        </p>
+
+        <div class="argument">
+          <h3>Anonimato non significa impunità</h3>
+          <p>
+            Le condotte illegali devono poter essere investigate
+            attraverso procedure legali e garanzie adeguate.
+            La tutela di chi usa uno pseudonimo non deve
+            diventare uno scudo per chi commette reati.
+          </p>
+        </div>
+
+        <div class="argument">
+          <h3>Le soluzioni possono essere mirate</h3>
+          <p>
+            Moderazione efficace, strumenti di segnalazione,
+            verifiche proporzionate e indagini delle autorità
+            possono contrastare gli abusi senza imporre a
+            tutti di identificarsi.
+          </p>
+        </div>
+      </div>
+
+      <aside class="balance">
+        <span class="pill">Il principio da distinguere</span>
+        <h3>Proteggere le persone, non schedare tutti.</h3>
+
+        <p>
+          La sicurezza è essenziale, ma una regola generale
+          dovrebbe essere valutata anche per le conseguenze
+          che produce sugli utenti comuni.
+        </p>
+
+        <ul>
+          <li>Contrastare truffe, minacce e molestie.</li>
+          <li>Preservare la riservatezza degli utenti corretti.</li>
+          <li>Intervenire sugli illeciti con controlli proporzionati.</li>
+        </ul>
+      </aside>
+
+    </div>
+  </section>
+
+  <section class="dark-section" id="responsabilita">
+    <div class="wrap two-col">
+
+      <div>
+        <div class="section-kicker">04 / La nostra posizione</div>
+        <h2>Uno pseudonimo può dire la verità quanto un nome reale.</h2>
+      </div>
+
+      <div>
+        <p class="lead">
+          Una persona dovrebbe poter discutere di politica,
+          raccontare un'esperienza o sostenere un'idea senza
+          essere automaticamente riconoscibile nella propria
+          vita quotidiana. Il valore di un contributo non
+          dipende dal documento di chi lo pubblica.
+        </p>
+
+        <p class="lead">
+          L'anonimato, però, richiede consapevolezza:
+          dietro un nickname ci sono comunque altre persone.
+          La libertà di esprimersi non elimina il dovere
+          di rispettare gli altri e le regole comuni.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+
+      <div class="section-kicker">La conclusione</div>
+
+      <h2>
+        La libertà online non dovrebbe richiedere
+        di rinunciare alla propria riservatezza.
+      </h2>
+
+      <p>
+        Non chiediamo una rete senza responsabilità.
+        Chiediamo una rete in cui la responsabilità non
+        venga confusa con l'obbligo di mostrare sempre
+        la propria identità.
+      </p>
+
+      <div class="final-line">
+        Essere anonimi è una possibilità da tutelare.<br>
+        Usarla con rispetto è una responsabilità.
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>RETE LIBERA · Identità digitale e libertà di espressione</span>
+    <span>Una posizione a favore della privacy online.</span>
+  </div>
+</footer>
+
 </body>
 </html>
